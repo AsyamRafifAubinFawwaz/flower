@@ -24,6 +24,40 @@
   }
   canvas:active { cursor: grabbing; }
 
+  /* Overlay pembuka untuk preload & unlock audio */
+  #startOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 6, 8, 0.88);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    z-index: 50;
+    transition: opacity 0.6s ease;
+  }
+  #startOverlay.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #startBtn {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 999px;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  #startBtn:hover {
+    background: rgba(255, 255, 255, 0.24);
+    transform: scale(1.04);
+  }
+
   /* Panel status atas + watermark */
   #topBar {
     position: fixed;
@@ -153,6 +187,13 @@
 <body>
 
 <canvas id="c"></canvas>
+
+<div id="startOverlay">
+  <div style="font-family: Georgia, serif; font-style: italic; font-size: 18px; color: rgba(255,255,255,0.82);">
+    for you — from Rafif
+  </div>
+  <button id="startBtn">Buka Buket</button>
+</div>
 
 <div id="topBar">
   <div id="titleWrap">
@@ -785,8 +826,8 @@
     .map((ln, i) => `<span class="ln">${String((i % codeLines.length) + 1).padStart(2, '0')}</span>${ln}`)
     .join('\n');
 
-  // ---------- 9. INTERAKSI & AUDIO AUTOPLAY ----------
-  let t = 0, last = performance.now(), paused = false, autoCam = true, showCode = true;
+  // ---------- 9. INTERAKSI & AUDIO (UNLOCK VIA TOMBOL BUKA) ----------
+  let t = 0, last = performance.now(), started = false, paused = true, autoCam = true, showCode = true;
   let yaw = 0.4, pitch = 0.32, targetYaw = 0.4, targetPitch = 0.32;
   let zoom = 6.9, targetZoom = 6.9, panY = 0.28;
   let dragging = false, lastX = 0, lastY = 0;
@@ -818,6 +859,8 @@
     targetZoom = Math.max(3.6, Math.min(11.5, targetZoom + e.deltaY * 0.004));
   }, { passive: false });
 
+  const startOverlay = document.getElementById('startOverlay');
+  const startBtn = document.getElementById('startBtn');
   const bgm = document.getElementById('bgm');
   const telemetry = document.getElementById('telemetry');
   const playPauseBtn = document.getElementById('playPauseBtn');
@@ -827,30 +870,32 @@
   const muteBtn = document.getElementById('muteBtn');
 
   bgm.volume = 0.78;
+  bgm.load();
 
-  const tryPlayBgm = () => {
-    if (paused || !bgm.paused) return;
+  startBtn.addEventListener('click', () => {
+    started = true;
+    paused = false;
+    t = 0;
+    last = performance.now();
+    playPauseBtn.textContent = 'Pause';
+    bgm.currentTime = 0;
     bgm.play().catch(() => {});
-  };
-  tryPlayBgm();
-
-  const unlockAudio = () => {
-    tryPlayBgm();
-    if (!bgm.paused) {
-      removeEventListener('pointerdown', unlockAudio);
-      removeEventListener('keydown', unlockAudio);
-    }
-  };
-  addEventListener('pointerdown', unlockAudio);
-  addEventListener('keydown', unlockAudio);
+    startOverlay.classList.add('hide');
+    setTimeout(() => startOverlay.remove(), 650);
+  });
 
   const togglePause = () => {
+    if (!started) return;
     paused = !paused;
     playPauseBtn.textContent = paused ? 'Play' : 'Pause';
     paused ? bgm.pause() : bgm.play().catch(() => {});
   };
   const replay = () => {
-    t = 0; paused = false; playPauseBtn.textContent = 'Pause';
+    if (!started) return;
+    t = 0;
+    paused = false;
+    last = performance.now();
+    playPauseBtn.textContent = 'Pause';
     bgm.currentTime = 0;
     bgm.play().catch(() => {});
   };
@@ -872,6 +917,7 @@
   });
 
   addEventListener('keydown', e => {
+    if (!started) return;
     if (e.code === 'Space') { e.preventDefault(); togglePause(); }
     if (e.code === 'KeyR') replay();
   });
