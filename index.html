@@ -258,33 +258,40 @@
   const pt = (p, c, sz, a = 1, closedP = p, kind = 0) => pushPt(S, S2, p, closedP, c, sz, a, kind);
   const gp = (p, c, sz, a = 0.08, closedP = p, kind = 0) => pushPt(G, G2, p, closedP, c, sz, a, kind);
 
-  // ==================== PALET PUTIH ELEGAN ====================
+  // ==================== PALET KONTRAS (PERAK-GELAP & PUTIH-KUNING) ====================
   const LDIR = nrm([-0.45, 0.72, 0.52]);
   const RIM  = nrm([0.75, 0.35, -0.30]);
 
-  const LILY_WHITE  = [1.00, 1.00, 1.00];
-  const LILY_IVORY  = [0.95, 0.94, 0.92];
-  const LILY_SHADE  = [0.76, 0.79, 0.86];
-  const LILY_THROAT = [0.76, 0.86, 0.48];
-  const LILY_SPOT   = [0.72, 0.66, 0.54];
-  const FILAMENT_C  = [0.92, 0.93, 0.76];
-  const ANTHER_C    = [0.82, 0.55, 0.24];
-  const STIGMA_C    = [0.84, 0.86, 0.72];
+  // Lili Ring 1 (sedikit lebih gelap/sejuk agar dimensi jelas)
+  const LILY_A_WHITE = [0.85, 0.86, 0.90];
+  const LILY_A_IVORY = [0.72, 0.73, 0.77];
+  const LILY_A_SHADE = [0.46, 0.49, 0.56];
 
-  const ROSE_WHITE  = [0.99, 0.98, 0.96];
-  const ROSE_W_DARK = [0.64, 0.62, 0.60];
-  const ROSE_CREAM  = [1.00, 0.95, 0.86];
-  const ROSE_C_DARK = [0.66, 0.57, 0.45];
+  // Lili Ring 2 (putih hangat hampir kuning)
+  const LILY_B_WHITE = [1.00, 0.97, 0.84];
+  const LILY_B_IVORY = [0.95, 0.89, 0.68];
+  const LILY_B_SHADE = [0.64, 0.60, 0.48];
 
-  const LEAF_LIGHT  = [0.42, 0.62, 0.34];
-  const LEAF_DARK   = [0.08, 0.19, 0.12];
+  const LILY_THROAT = [0.70, 0.80, 0.42];
+  const LILY_SPOT   = [0.66, 0.58, 0.46];
+  const FILAMENT_C  = [0.90, 0.91, 0.70];
+  const ANTHER_C    = [0.84, 0.54, 0.20];
+  const STIGMA_C    = [0.82, 0.84, 0.66];
 
-  const PAPER_LIGHT = [0.86, 0.80, 0.77];
-  const PAPER_DARK  = [0.40, 0.33, 0.32];
-  const PAPER_EDGE  = [0.98, 0.96, 0.93];
+  const ROSE_WHITE  = [0.90, 0.89, 0.86];
+  const ROSE_W_DARK = [0.46, 0.44, 0.42];
+  const ROSE_CREAM  = [0.98, 0.92, 0.74]; // lebih hangat mendekati kuning lembut
+  const ROSE_C_DARK = [0.54, 0.46, 0.34];
 
-  const RIBBON_L    = [1.00, 0.97, 0.93];
-  const RIBBON_D    = [0.64, 0.56, 0.50];
+  const LEAF_LIGHT  = [0.36, 0.54, 0.28];
+  const LEAF_DARK   = [0.06, 0.15, 0.09];
+
+  const PAPER_LIGHT = [0.78, 0.72, 0.69];
+  const PAPER_DARK  = [0.30, 0.25, 0.24];
+  const PAPER_EDGE  = [0.92, 0.90, 0.87];
+
+  const RIBBON_L    = [0.96, 0.93, 0.88];
+  const RIBBON_D    = [0.56, 0.48, 0.42];
 
   const MORPHO_L    = [0.50, 0.90, 1.00];
   const MORPHO_B    = [0.10, 0.48, 0.98];
@@ -315,8 +322,13 @@
     if (ok) roseDirs.push(d);
   }
 
-  // ---------- 2. LILI PUTIH (DIPERTEBAL) ----------
+  // ---------- 2. LILI (RING 1 AGAK GELAP, RING 2 PUTIH HAMPIR KUNING) ----------
   function buildLily(axis, idx) {
+    const isSecondRing = idx >= 3;
+    const whiteCol = isSecondRing ? LILY_B_WHITE : LILY_A_WHITE;
+    const ivoryCol = isSecondRing ? LILY_B_IVORY : LILY_A_IVORY;
+    const shadeCol = isSecondRing ? LILY_B_SHADE : LILY_A_SHADE;
+
     const frame = flowerFrame(axis, R() * TAU);
     const origin = add(DOME_CENTER, sc(axis, 1.05));
     const size = 0.75 + R() * 0.08;
@@ -352,21 +364,21 @@
         const pClosed = petalPos(s, v, 0.10);
 
         const nApprox = nrm(sub(pOpen, origin));
-        const diff = Math.max(0, (dot(nApprox, LDIR) + 0.45) / 1.45);
-        const rim = Math.max(0, dot(nApprox, RIM)) * 0.25;
-        let col = mix(LILY_SHADE, LILY_WHITE, Math.min(1, 0.38 + 0.62 * diff + rim));
-        col = mix(col, LILY_IVORY, 0.45 * (1 - Math.abs(v)) * smoothstep(0.45, 0.95, 1 - s));
+        const diff = Math.max(0, (dot(nApprox, LDIR) + 0.42) / 1.42);
+        const rim = Math.max(0, dot(nApprox, RIM)) * 0.24;
+        let col = mix(shadeCol, whiteCol, Math.min(1, 0.28 + 0.72 * diff + rim));
+        col = mix(col, ivoryCol, 0.46 * (1 - Math.abs(v)) * smoothstep(0.42, 0.95, 1 - s));
 
         const throat = smoothstep(0.08, 0.32, 0.40 - s) * Math.exp(-Math.pow(v / 0.35, 2));
         col = mix(col, LILY_THROAT, throat * 0.85);
 
         if (s > 0.14 && s < 0.60 && Math.abs(v) < 0.62 && R() < 0.028) {
-          col = mix(col, LILY_SPOT, 0.72);
+          col = mix(col, LILY_SPOT, 0.74);
         }
-        if (Math.abs(v) > 0.88 && s > 0.25) col = mix(col, [1, 1, 1], 0.55);
+        if (Math.abs(v) > 0.88 && s > 0.25) col = mix(col, whiteCol, 0.55);
 
         birth = bBase + s * 0.35;
-        pt(pOpen, col, 2.95 + R() * 0.85, 0.98, pClosed);
+        pt(pOpen, col, 2.75 + R() * 0.75, 0.97, pClosed);
       }
 
       // Tetesan embun
@@ -376,12 +388,12 @@
         const dp = petalPos(s, v, 1.0);
         const dc = petalPos(s, v, 0.10);
         birth = bBase + 0.75 + d * 0.10;
-        pt(dp, [1, 1, 1], 3.8 + R() * 1.6, 0.95, dc, 2);
-        gp(dp, [0.92, 0.96, 1.0], 16, 0.18, dc, 2);
+        pt(dp, [1, 1, 1], 3.6 + R() * 1.5, 0.95, dc, 2);
+        gp(dp, [0.94, 0.96, 1.0], 15, 0.16, dc, 2);
       }
     }
 
-    // Putik & benang sari (dipertebal)
+    // Putik & benang sari
     bloomTime = bBase + 0.45;
     for (let k = 0; k < 7; k++) {
       const isPistil = k === 6;
@@ -396,7 +408,7 @@
         const p = toWorld(local, frame, origin);
         const pc = toWorld([local[0] * 0.2, local[1] * 0.6, local[2] * 0.2], frame, origin);
         birth = bBase + 0.45 + t * 0.3;
-        pt(p, FILAMENT_C, 2.5, 1, pc);
+        pt(p, FILAMENT_C, 2.4, 1, pc);
       }
       const tipLocal = [out[0] * spread, 0.03 + reach, out[2] * spread];
       const tip = toWorld(tipLocal, frame, origin);
@@ -408,13 +420,13 @@
           ? [q[0] * 0.036, q[1] * 0.025, q[2] * 0.036]
           : [q[0] * 0.062, q[1] * 0.024, q[2] * 0.024];
         birth = bBase + 0.8;
-        pt(add(tip, off), tipColor, 2.8, 1, tipC);
+        pt(add(tip, off), tipColor, 2.7, 1, tipC);
       }
     }
   }
   lilyDirs.forEach((d, i) => buildLily(d, i));
 
-  // ---------- 3. MAWAR PUTIH & IVORY (DIPERTEBAL) ----------
+  // ---------- 3. MAWAR PUTIH & KREM-KUNING LEMBUT ----------
   function buildRose(axis, isCream, idx) {
     const frame = flowerFrame(axis, R() * TAU);
     const origin = add(DOME_CENTER, sc(axis, 0.96));
@@ -442,13 +454,13 @@
         const p = toWorld(local, frame, origin);
         const pc = toWorld([local[0] * 0.3, local[1] * 0.7, local[2] * 0.3], frame, origin);
 
-        const tone = smoothstep(0.45, 1.0, s) * (0.75 + 0.25 * q);
+        const tone = smoothstep(0.45, 1.0, s) * (0.72 + 0.28 * q);
         birth = bBase + q * 0.25;
-        pt(p, mix(dark, light, tone), 2.95 + R() * 0.55, 0.98, pc);
+        pt(p, mix(dark, light, tone), 2.75 + R() * 0.5, 0.97, pc);
       }
     }
   }
-  roseDirs.forEach((d, i) => buildRose(d, R() < 0.45, i));
+  roseDirs.forEach((d, i) => buildRose(d, R() < 0.5, i));
 
   // ---------- 4. DAUN HIJAU ----------
   bloomTime = -9;
@@ -458,7 +470,7 @@
     const p = add(DOME_CENTER, sc(d, 0.90 + R() * 0.05));
     const lit = Math.max(0, dot(d, LDIR));
     birth = 0.95 + R() * 0.55;
-    pt(p, mix(LEAF_DARK, LEAF_LIGHT, 0.2 + 0.65 * lit), 2.65, 0.92);
+    pt(p, mix(LEAF_DARK, LEAF_LIGHT, 0.18 + 0.62 * lit), 2.55, 0.94);
   }
   for (let k = 0; k < 22; k++) {
     const azim = TAU * (k + (R() - 0.5) * 0.3) / 22;
@@ -472,7 +484,7 @@
       const w = Wd * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(s, 0.8))), 0.8);
       const p = add(add(DOME_CENTER, sc(axis, 0.88 + L * s)), add(sc(side, w * v), sc(back, 0.14 * s * s)));
       birth = 1.05 + s * 0.4;
-      pt(p, mix(LEAF_DARK, LEAF_LIGHT, 0.3 + 0.55 * s), 2.45, 0.94);
+      pt(p, mix(LEAF_DARK, LEAF_LIGHT, 0.28 + 0.52 * s), 2.35, 0.94);
     }
   }
 
@@ -504,11 +516,11 @@
       const y = interp(paperStops, paperY, q) - layer * 0.07 * smoothstep(0.3, 0.9, q);
       const p = [r * Math.sin(a), y, r * Math.cos(a)];
       const norm = nrm([Math.sin(a), 0.35, Math.cos(a)]);
-      const lit = Math.max(0, (dot(norm, LDIR) + 0.5) / 1.5);
+      const lit = Math.max(0, (dot(norm, LDIR) + 0.45) / 1.45);
       let col = mix(PAPER_DARK, PAPER_LIGHT, lit * (0.75 + 0.25 * s));
-      if (s > 0.96) col = mix(col, PAPER_EDGE, 0.85);
+      if (s > 0.96) col = mix(col, PAPER_EDGE, 0.82);
       birth = s * 0.75;
-      pt(p, col, 2.25 + R() * 0.45, 0.88);
+      pt(p, col, 2.2 + R() * 0.4, 0.88);
     }
   }
 
@@ -517,7 +529,7 @@
     const r = 0.275 + 0.015 * Math.cos(h * 2.5);
     birth = 0.65 + R() * 0.2;
     pt([r * Math.sin(a), -1.80 + 0.10 * h, r * Math.cos(a)],
-       mix(RIBBON_D, RIBBON_L, 0.6 + 0.4 * Math.sin(a + h)), 2.4, 0.96);
+       mix(RIBBON_D, RIBBON_L, 0.6 + 0.4 * Math.sin(a + h)), 2.35, 0.96);
   }
   const bowFront = [0, -1.79, 0.32];
   for (const sgn of [-1, 1]) {
@@ -528,13 +540,13 @@
       const rz = 0.10 * Math.sin(ang * 0.5) + (R() - 0.5) * 0.04;
       birth = 0.80 + R() * 0.2;
       pt(add(bowFront, [rx, ry, rz]),
-         mix(RIBBON_D, RIBBON_L, 0.5 + 0.5 * Math.abs(Math.cos(ang))), 2.4, 0.96);
+         mix(RIBBON_D, RIBBON_L, 0.5 + 0.5 * Math.abs(Math.cos(ang))), 2.35, 0.96);
     }
     for (let i = 0; i < 600; i++) {
       const t = R();
       const p = add(bowFront, [sgn * (0.06 + t * 0.28 + (R() - 0.5) * 0.05), -t * 0.78, 0.06 + t * 0.12]);
       birth = 0.88 + t * 0.2;
-      pt(p, mix(RIBBON_D, RIBBON_L, 0.6 + 0.4 * (1 - t)), 2.25, 0.95);
+      pt(p, mix(RIBBON_D, RIBBON_L, 0.6 + 0.4 * (1 - t)), 2.2, 0.95);
     }
   }
 
@@ -668,10 +680,10 @@
       float f = 2.05;
       gl_Position = vec4(p.x * f / uAsp, p.y * f, zn * w, w);
 
-      float pop = 1.0 + 0.40 * sin(g * 3.14159);
-      gl_PointSize = clamp(sz * uDpr * (5.2 / w) * g * pop, 0.0, 48.0);
+      float pop = 1.0 + 0.36 * sin(g * 3.14159);
+      gl_PointSize = clamp(sz * uDpr * (5.0 / w) * g * pop, 0.0, 44.0);
 
-      vec3 col = aC.rgb + (1.0 - g) * vec3(0.18, 0.20, 0.26);
+      vec3 col = aC.rgb + (1.0 - g) * vec3(0.14, 0.16, 0.22);
       vC = vec4(col, al * tw * g);
     }
   `;
@@ -746,12 +758,13 @@
   // ---------- 8. SCROLLING CODE HUD ----------
   const codeLines = [
     'LILY_RINGS = ((3, 27.0, 30.0), (6, 68.0, 0.0))',
-    'LILY_WHITE = (255, 255, 255)  # pearl white',
-    'LILY_IVORY = (242, 240, 236)',
-    'LILY_THROAT = (196, 218, 128)',
-    'ROSE_WHITE = (252, 250, 246)',
-    'ROSE_CREAM = (255, 246, 228)',
-    'def build_lily(axis, open_amt):',
+    'LILY_A_WHITE = (217, 219, 230)  # soft cool',
+    'LILY_B_WHITE = (255, 247, 214)  # warm yellow-white',
+    'LILY_THROAT = (179, 204, 107)',
+    'ROSE_WHITE = (230, 227, 219)',
+    'ROSE_CREAM = (250, 235, 189)',
+    'def build_lily(axis, idx):',
+    '    warm = idx >= 3',
     '    for k in range(6):',
     '        phi = TAU * k / 6',
     '        shape = sin(PI * (0.07 + 0.93 * s)) ** 0.78',
@@ -763,9 +776,6 @@
     '    ease = 1.0 - (1.0 - clamp(t / 4.0)) ** 3',
     '    flap = sin(t * 10.5) * 0.72 + 0.18',
     '    return mix(start_pos, orbit_pos(t), ease)',
-    'def shade_petal(normal, light_dir):',
-    '    diffuse = max(0.0, (dot(n, l) + 0.45) / 1.45)',
-    '    return mix(LILY_SHADE, LILY_WHITE, diffuse)',
     'bouquet.bloom(progress=smoothstep(2.0, 6.2, t))',
   ];
   const codeScroll = document.getElementById('codeScroll');
